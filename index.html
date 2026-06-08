@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yellame — Groceries in Minutes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#00A651;
+    --green-deep:#018343;
+    --green-soft:#E6F7EE;
+    --yellow:#FFD400;
+    --yellow-soft:#FFF6CC;
+    --ink:#16241C;
+    --muted:#5C6B62;
+    --line:#ECF1EE;
+    --bg:#FBFCFB;
+    --white:#fff;
+    --shadow:0 6px 24px rgba(16,40,28,.06);
+    --shadow-lg:0 18px 50px rgba(16,40,28,.12);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Hanken Grotesk',sans-serif;
+    background:var(--bg); color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.brand{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+  .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px}
+
+  /* ---------- TOP BAR ---------- */
+  header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#DCF3E6 0%,#EEF9F2 100%);border-bottom:1px solid #CDEAD8;box-shadow:0 2px 14px rgba(0,166,81,.06)}
+  .topbar{display:flex;align-items:center;gap:16px;padding:12px 0}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.5rem;color:var(--green);flex-shrink:0}
+  .brand .dot{width:34px;height:34px;border-radius:11px;background:var(--green);display:grid;place-items:center;color:var(--yellow);font-size:1.2rem;transform:rotate(-6deg)}
+  .loc{display:flex;flex-direction:column;cursor:pointer;padding:6px 12px;border-radius:12px;transition:.2s;flex-shrink:0}
+  .loc:hover{background:var(--green-soft)}
+  .loc .k{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+  .loc .v{font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:4px}
+  .search{flex:1;position:relative;min-width:0}
+  .search input{width:100%;border:1.5px solid #fff;background:var(--white);border-radius:14px;padding:13px 16px 13px 44px;font-family:inherit;font-size:.95rem;transition:.2s;box-shadow:0 4px 14px rgba(16,40,28,.10)}
+  .search input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+  .search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .search .mic{left:auto;right:14px;cursor:pointer;color:var(--green)}
+  .actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .iconbtn{width:44px;height:44px;border-radius:13px;border:1.5px solid #CDEAD8;background:var(--white);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s;flex-shrink:0;line-height:0}
+  .iconbtn:hover{border-color:var(--green);color:var(--green)}
+  .cartbtn{background:var(--green);color:#fff;border-color:var(--green)}
+  .cartbtn:hover{background:var(--green-deep);color:#fff;border-color:var(--green-deep)}
+  .badge{position:absolute;top:-6px;right:-6px;background:var(--yellow);color:var(--ink);font-size:.7rem;font-weight:800;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 5px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+
+  /* trending chips */
+  .trending{display:flex;gap:8px;padding:0 0 12px;overflow-x:auto;scrollbar-width:none}
+  .trending::-webkit-scrollbar{display:none}
+  .chip{background:var(--green-soft);color:var(--green-deep);padding:6px 13px;font-size:.82rem;font-weight:600;white-space:nowrap;cursor:pointer;border-radius:999px;transition:.2s}
+  .chip:hover{background:var(--green);color:#fff}
+  .chip b{font-weight:800;margin-right:3px}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:24px 0 8px}
+  .hero-card{background:linear-gradient(115deg,var(--green) 0%,var(--green-deep) 100%);border-radius:26px;padding:42px 44px;color:#fff;position:relative;overflow:hidden;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center}
+  .hero-card::before{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;background:radial-gradient(circle,var(--yellow) 0%,transparent 70%);opacity:.25}
+  .hero-card::after{content:"";position:absolute;left:-40px;bottom:-60px;width:200px;height:200px;border:30px solid rgba(255,255,255,.06);border-radius:50%}
+  .hero-tag{background:var(--yellow);color:var(--ink);font-weight:800;font-size:.78rem;padding:7px 14px;letter-spacing:.03em}
+  .hero h1{font-size:2.9rem;line-height:1.04;margin:16px 0 12px;font-weight:800}
+  .hero p{font-size:1.05rem;opacity:.92;max-width:440px;line-height:1.5}
+  .hero-cta{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+  .btn{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;border:none;cursor:pointer;border-radius:14px;padding:14px 26px;font-size:1rem;transition:.2s}
+  .btn-y{background:var(--yellow);color:var(--ink)}
+  .btn-y:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(255,212,0,.4)}
+  .btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+  .btn-ghost:hover{background:rgba(255,255,255,.24)}
+  .hero-visual{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:210px}
+  .hero-art{filter:drop-shadow(0 16px 22px rgba(0,0,0,.26))}
+  .hero-art svg{display:block;width:100%;height:auto;max-width:240px}
+  .hero-stat{position:absolute;bottom:4px;right:0;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:9px 16px;text-align:center;color:#fff}
+  .hero-stat b{display:block;font-family:'Bricolage Grotesque';font-size:1.7rem;line-height:1;color:var(--yellow)}
+  .hero-stat span{font-size:.74rem;opacity:.92}
+  .slide-c .hero-stat{background:rgba(0,0,0,.07);border-color:rgba(0,0,0,.14);color:var(--ink)}
+  .slide-c .hero-stat b{color:var(--ink)}
+
+  /* ---------- BANNER SLIDER ---------- */
+  .carousel{position:relative;border-radius:26px;overflow:hidden}
+  .track{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+  .track .hero-card{min-width:100%;border-radius:0}
+  .bnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.92);border:none;cursor:pointer;display:grid;place-items:center;font-size:1.3rem;color:var(--ink);z-index:4;box-shadow:var(--shadow);transition:.2s}
+  .bnav:hover{background:#fff;transform:translateY(-50%) scale(1.06)}
+  .bnav.prev{left:16px}.bnav.next{right:16px}
+  .dots{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:4}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45);cursor:pointer;transition:.25s;border:none;padding:0}
+  .dot.active{background:#fff;width:26px;border-radius:6px}
+  .slide-b{background:linear-gradient(115deg,#018343 0%,#005c2e 100%)!important}
+  .slide-c{background:linear-gradient(115deg,#E8A800 0%,#C98A00 100%)!important}
+  .slide-c h1,.slide-c p,.slide-c .hero-tag{color:var(--ink)!important}
+  .slide-c .hero-tag{background:#fff!important}
+  .slide-c .btn-ghost{color:var(--ink);border-color:rgba(0,0,0,.25);background:rgba(0,0,0,.06)}
+
+  /* ---------- SECTION ---------- */
+  section{padding:0}
+  section.wrap{padding-top:56px;padding-bottom:0}
+  .hero{padding-top:28px}
+  .shead{display:flex;align-items:end;justify-content:space-between;margin-bottom:22px;gap:16px}
+  .shead h2{font-size:1.55rem;font-weight:800}
+  .shead .sub{color:var(--muted);font-size:.9rem;margin-top:3px}
+  .seeall{color:var(--green);font-weight:700;font-size:.9rem;cursor:pointer}
+  .seeall:hover{text-decoration:underline}
+
+  /* categories */
+  .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:16px}
+  .cat{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px 10px;text-align:center;cursor:pointer;transition:.25s}
+  .cat:hover{transform:translateY(-4px);border-color:var(--green);box-shadow:var(--shadow)}
+  .cat .emoji{font-size:2rem;display:grid;place-items:center;width:62px;height:62px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,var(--green-soft));box-shadow:inset 0 -3px 8px rgba(0,120,60,.08);white-space:nowrap;letter-spacing:-3px}
+  .cat .emoji span{filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+  .cat .name{font-size:.78rem;font-weight:700;line-height:1.2}
+
+  /* flash deals */
+  .flash{background:linear-gradient(100deg,#16241C,#1f3a2b);border-radius:24px;padding:26px 28px;color:#fff;position:relative;overflow:hidden}
+  .flash::before{content:"⚡";position:absolute;font-size:9rem;right:20px;top:-10px;opacity:.07}
+  .flash-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+  .flash-head h2{color:var(--yellow);font-size:1.5rem}
+  .timer{display:flex;gap:6px;align-items:center;margin-left:auto}
+  .tbox{background:var(--yellow);color:var(--ink);font-family:'Bricolage Grotesque';font-weight:800;padding:6px 10px;border-radius:9px;min-width:42px;text-align:center;font-size:1.05rem}
+  .timer .sep{font-weight:800;color:var(--yellow)}
+  /* flash deals horizontal scroller + controls */
+  .flash-scroller{display:flex;gap:16px;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+  .flash-scroller::-webkit-scrollbar{display:none}
+  .flash-scroller .card{min-width:210px;flex:0 0 auto;scroll-snap-align:start}
+  .flash-foot{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .flash-arrows{display:flex;gap:8px}
+  .farrow{width:42px;height:42px;border-radius:12px;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:1.3rem;font-weight:800;cursor:pointer;transition:.2s}
+  .farrow:hover{background:var(--yellow);color:var(--ink)}
+  .viewdeals{margin-left:auto;background:var(--yellow);color:var(--ink);border:none;font-family:'Bricolage Grotesque';font-weight:800;padding:12px 24px;border-radius:12px;cursor:pointer;font-size:.95rem;transition:.2s}
+  .viewdeals:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(255,212,0,.4)}
+
+  /* bakery highlight */
+  .bakery-sec{background:linear-gradient(120deg,#FFF4D6 0%,#FFE9B8 100%);border-radius:24px;padding:28px 30px;position:relative;overflow:hidden}
+  .bakery-sec::before{content:"🥐";position:absolute;font-size:10rem;right:8px;bottom:-26px;opacity:.13;pointer-events:none}
+  .bakery-sec .shead{position:relative;z-index:1}
+  .bakery-sec .shead h2{color:#8a5a00}
+  .bakery-sec .shead .sub{color:#9a7322}
+  .bakery-sec .seeall{color:#8a5a00}
+  .bakery-sec .pgrid{position:relative;z-index:1}
+
+  /* product grid */
+  .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:13px;position:relative;transition:.25s ease;display:flex;flex-direction:column}
+  .card:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px);border-color:#fff}
+  .card .img{background:radial-gradient(circle at 50% 32%,#ffffff 0%,var(--green-soft) 100%);border-radius:14px;height:132px;display:grid;place-items:center;font-size:3.9rem;margin-bottom:12px;position:relative}
+  .card .img .pimg{filter:drop-shadow(0 9px 11px rgba(0,0,0,.17))}
+  .card .img img.pimg{max-width:90%;max-height:112px;object-fit:contain}
+  .deal-tag{position:absolute;top:8px;left:8px;background:var(--yellow);color:var(--ink);font-size:.7rem;font-weight:800;padding:4px 8px;border-radius:7px}
+  .eta{position:absolute;bottom:8px;left:8px;background:rgba(255,255,255,.92);color:var(--green-deep);font-size:.68rem;font-weight:800;padding:3px 8px;border-radius:7px;display:flex;align-items:center;gap:3px}
+  .card .vendor{font-size:.7rem;color:var(--muted);font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .pname{font-weight:700;font-size:.9rem;line-height:1.25;margin-bottom:4px;flex:1}
+  .card .qty{font-size:.78rem;color:var(--muted);margin-bottom:8px}
+  .priceadd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+  .price{font-family:'Bricolage Grotesque';font-weight:800;font-size:1.05rem}
+  .price s{font-weight:500;font-size:.78rem;color:var(--muted);margin-left:4px;font-family:'Hanken Grotesk'}
+  .add{border:1.5px solid var(--green);color:var(--green);background:var(--green-soft);font-family:'Bricolage Grotesque';font-weight:800;padding:8px 14px;border-radius:11px;cursor:pointer;font-size:.85rem;transition:.15s}
+  .add:hover{background:var(--green);color:#fff}
+  .stepper{display:none;align-items:center;background:var(--green);border-radius:11px;overflow:hidden}
+  .stepper button{background:none;border:none;color:#fff;font-size:1.1rem;font-weight:800;width:30px;height:34px;cursor:pointer}
+  .stepper span{color:#fff;font-weight:800;min-width:22px;text-align:center;font-family:'Bricolage Grotesque'}
+  .card.in .add{display:none}
+  .card.in .stepper{display:flex}
+
+  /* vendors */
+  .vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .vcard{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;transition:.2s;display:flex;gap:14px;align-items:center}
+  .vcard:hover{border-color:var(--green);box-shadow:var(--shadow)}
+  .vlogo{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:1.6rem;flex-shrink:0;background:var(--yellow-soft)}
+  .vcard h3{font-size:1rem;font-weight:800}
+  .vmeta{font-size:.78rem;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:8px}
+  .star{color:#F5A623;font-weight:700}
+
+  /* brands */
+  .brands{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}
+  .brand-c{background:var(--white);border:1px solid var(--line);border-radius:14px;height:74px;display:grid;place-items:center;font-family:'Bricolage Grotesque';font-weight:800;color:var(--muted);font-size:1rem;cursor:pointer;transition:.2s}
+  .brand-c:hover{color:var(--green);border-color:var(--green)}
+
+  /* testimonials */
+  .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .tcard{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .tcard .stars{color:var(--yellow);font-size:1.05rem;letter-spacing:2px}
+  .tcard p{margin:12px 0;line-height:1.55;font-size:.95rem}
+  .tcard .who{display:flex;align-items:center;gap:10px}
+  .tav{width:40px;height:40px;border-radius:50%;background:var(--green-soft);display:grid;place-items:center;font-weight:800;color:var(--green-deep)}
+  .tcard .who b{font-size:.9rem}
+  .tcard .who span{font-size:.78rem;color:var(--muted);display:block}
+
+  /* download app */
+  .appsec{background:linear-gradient(115deg,var(--yellow),#FFC700);border-radius:26px;padding:38px 44px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;position:relative;overflow:hidden}
+  .appsec::after{content:"📱";position:absolute;right:40px;bottom:-30px;font-size:11rem;opacity:.15}
+  .appsec h2{font-size:2rem;color:var(--ink)}
+  .appsec p{margin:10px 0 0;color:#3a4a40;font-size:1rem;max-width:480px}
+  .stores{display:flex;gap:12px;z-index:1}
+  .store{background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:.2s}
+  .store:hover{transform:translateY(-2px)}
+  .store .big{font-family:'Bricolage Grotesque';font-weight:700;font-size:1rem;line-height:1}
+  .store small{font-size:.66rem;opacity:.8;display:block}
+
+  /* footer */
+  footer{background:var(--ink);color:#cdd8d1;margin-top:40px;padding:46px 0 26px}
+  .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:30px}
+  footer .brand{color:#fff;margin-bottom:14px}
+  footer p{font-size:.88rem;line-height:1.6;opacity:.8;max-width:280px}
+  .fcol h4{font-family:'Bricolage Grotesque';color:#fff;font-size:1rem;margin-bottom:14px}
+  .fcol a{display:block;font-size:.88rem;padding:5px 0;opacity:.8;transition:.2s}
+  .fcol a:hover{opacity:1;color:var(--yellow);padding-left:4px}
+  .fcol a.fcta{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--ink);font-family:'Bricolage Grotesque';font-weight:800;padding:9px 16px;border-radius:11px;opacity:1;margin-bottom:8px;transition:.2s}
+  .fcol a.fcta:hover{transform:translateY(-2px);color:var(--ink);padding-left:16px;box-shadow:0 8px 18px rgba(255,212,0,.3)}
+  .fbottom{border-top:1px solid rgba(255,255,255,.1);margin-top:34px;padding-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:.82rem;opacity:.7}
+  .socials{display:flex;gap:10px;margin-top:16px}
+  .soc{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.14);opacity:1;transition:.2s}
+  .soc:hover{transform:translateY(-3px);background:rgba(255,255,255,.16);padding-left:0;color:#fff}
+  .soc.wa{background:#25D366;border-color:#25D366;color:#fff}
+  .soc.wa:hover{background:#1ebe5a}
+
+  /* toast + modal */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:14px;font-weight:600;box-shadow:var(--shadow-lg);z-index:200;transition:.3s;display:flex;gap:10px;align-items:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast .ok{color:var(--yellow)}
+  .modal{position:fixed;inset:0;background:rgba(16,36,28,.55);z-index:100;display:none;place-items:center;padding:20px;backdrop-filter:blur(3px)}
+  .modal.show{display:grid}
+  .msheet{background:#fff;border-radius:22px;padding:26px;max-width:420px;width:100%;box-shadow:var(--shadow-lg)}
+  .msheet h3{font-size:1.3rem;margin-bottom:6px}
+  .msheet .sub{color:var(--muted);font-size:.9rem;margin-bottom:18px}
+  .zone{display:flex;align-items:center;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;margin-bottom:10px;transition:.2s}
+  .zone:hover{border-color:var(--green);background:var(--green-soft)}
+  .zone.active{border-color:var(--green);background:var(--green-soft)}
+  .zone .ze{font-size:1.5rem}
+  .zone b{font-size:.95rem}
+  .zone small{color:var(--muted);font-size:.8rem;display:block}
+  .zone .tick{margin-left:auto;color:var(--green);font-weight:800;opacity:0}
+  .zone.active .tick{opacity:1}
+
+  /* responsive */
+  @media(max-width:1080px){
+    .pgrid{grid-template-columns:repeat(3,1fr)}
+    .vgrid{grid-template-columns:repeat(2,1fr)}
+    .brands{grid-template-columns:repeat(4,1fr)}
+    .hero-card{grid-template-columns:1fr}
+    .hero-visual{max-width:380px}
+  }
+  @media(max-width:820px){
+    .pgrid{grid-template-columns:repeat(2,1fr)}
+    .cats{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+  }
+  @media(max-width:680px){
+    .wrap{padding:0 16px}
+    .topbar{flex-wrap:wrap;align-items:center;gap:10px 8px;padding:12px 0 4px}
+    .brand{order:1;font-size:1.25rem}
+    .brand .dot{width:30px;height:30px;font-size:1.05rem}
+    .actions{order:2;margin-left:auto;gap:8px}
+    .iconbtn{width:42px;height:42px;border-radius:12px}
+    .loc{order:3;flex-basis:100%;flex-direction:row;align-items:baseline;gap:6px;padding:9px 14px;background:#fff;border:1px solid #CDEAD8;border-radius:12px}
+    .loc .k{display:inline;font-size:.76rem}
+    .loc .k::before{content:"📍 "}
+    .loc .v{font-size:.95rem}
+    .search{order:4;flex-basis:100%}
+    .trending{padding-top:2px}
+    /* compact hero on mobile */
+    .hero{padding-top:14px}
+    .hero-card{padding:24px 20px;gap:0}
+    .hero-tag{font-size:.72rem;padding:6px 12px}
+    .hero h1{font-size:1.65rem;margin:12px 0 8px}
+    .hero p{font-size:.9rem}
+    .hero-cta{margin-top:16px;gap:10px}
+    .hero-cta .btn{padding:12px 18px;font-size:.9rem}
+    .hero-visual{min-height:0;margin-top:16px}
+    .hero-art svg{max-width:132px}
+    .hero-stat{display:none}
+    .bnav{width:36px;height:36px;font-size:1.05rem}
+    .bnav.prev{left:8px}.bnav.next{right:8px}
+    .cats{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px}
+    .cat{padding:16px 6px}
+    .cat .emoji{width:54px;height:54px;font-size:1.7rem}
+    .pgrid{grid-template-columns:repeat(2,1fr);gap:14px}
+    .flash{padding:22px 18px}
+    .flash-scroller .card{min-width:158px}
+    .bakery-sec{padding:22px 18px}
+    .vgrid{grid-template-columns:1fr}
+    .brands{grid-template-columns:repeat(3,1fr)}
+    .appsec{grid-template-columns:1fr;padding:28px 24px}
+    .fgrid{grid-template-columns:1fr 1fr}
+    section.wrap{padding-top:42px}
+    .shead h2{font-size:1.3rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="#"><span class="dot">🛒</span>Yellame</a>
+      <div class="loc" onclick="openZones()">
+        <span class="k">Deliver to</span>
+        <span class="v"><span id="locName">Nagercoil</span> ▾</span>
+      </div>
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+        <input id="searchBox" type="text" placeholder='Search "tomatoes", "milk", "atta"…' oninput="filterProducts(this.value)">
+        <svg class="mic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" onclick="voiceHint()"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+      </div>
+      <div class="actions">
+        <button class="iconbtn" title="Wishlist" onclick="toast('Wishlist coming soon ❤️')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/></svg>
+        </button>
+        <button class="iconbtn" title="Account" onclick="toast('Sign in with Mobile OTP, Google or Apple')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>
+        </button>
+        <button class="iconbtn cartbtn" title="Cart" onclick="toast('Cart preview — checkout in the full build')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.6 13h12l2.4-8H6"/></svg>
+          <span class="badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+    <div class="trending">
+      <span style="font-size:.8rem;font-weight:700;color:var(--muted);align-self:center;padding-right:4px">🔥 Trending:</span>
+      <span class="chip" onclick="quickSearch('Tomato')"><b>#</b>Tomato</span>
+      <span class="chip" onclick="quickSearch('Milk')"><b>#</b>Fresh Milk</span>
+      <span class="chip" onclick="quickSearch('Banana')"><b>#</b>Banana</span>
+      <span class="chip" onclick="quickSearch('Bread')"><b>#</b>Bread</span>
+      <span class="chip" onclick="quickSearch('Eggs')"><b>#</b>Eggs</span>
+      <span class="chip" onclick="quickSearch('Curd')"><b>#</b>Curd</span>
+      <span class="chip" onclick="quickSearch('Onion')"><b>#</b>Onion</span>
+    </div>
+  </div>
+</header>
+
+<!-- HERO BANNER SLIDER (3 movable banners) -->
+<div class="wrap hero">
+  <div class="carousel" id="carousel">
+    <div class="track" id="track">
+      <!-- Slide 1 -->
+      <div class="hero-card">
+        <div>
+          <span class="pill hero-tag">⚡ INSTANT DELIVERY · NAGERCOIL</span>
+          <h1>Groceries from your<br>local stores, in minutes.</h1>
+          <p>Fresh vegetables, fruits, dairy and daily essentials from trusted vendors near you — delivered to your door, fast.</p>
+          <div class="hero-cta">
+            <button class="btn btn-y" onclick="scrollTo2('bestsellers')">Shop Best Sellers</button>
+            <button class="btn btn-ghost" onclick="openZones()">📍 Set your location</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-art">
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="tom" cx="42%" cy="36%" r="66%"><stop offset="0" stop-color="#FF7A5C"/><stop offset="0.6" stop-color="#EE3B23"/><stop offset="1" stop-color="#C42417"/></radialGradient></defs><ellipse cx="60" cy="74" rx="40" ry="36" fill="url(#tom)"/><ellipse cx="46" cy="56" rx="13" ry="8" fill="#fff" opacity="0.28"/><g fill="#3FA34D" stroke="#2e7d3a" stroke-width="1"><path d="M60 40 l-10 -14 l4 14 Z"/><path d="M60 40 l10 -14 l-4 14 Z"/><path d="M60 40 l-17 -6 l13 11 Z"/><path d="M60 40 l17 -6 l-13 11 Z"/><path d="M60 40 l0 -16 l5 14 Z"/></g><circle cx="60" cy="40" r="5" fill="#3FA34D" stroke="#2e7d3a"/><path d="M60 34 q2 -7 0 -12" stroke="#2e7d3a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+          </div>
+          <div class="hero-stat"><b>12</b><span>min delivery</span></div>
+        </div>
+      </div>
+      <!-- Slide 2 -->
+      <div class="hero-card slide-b">
+        <div>
+          <span class="pill hero-tag">🐟 FRESH CATCH DAILY</span>
+          <h1>Coastal-fresh fish,<br>chicken & meat.</h1>
+          <p>Sourced every morning from Kanyakumari's coast and local farms. Cleaned, cut and delivered the way you like it.</p>
+          <div class="hero-cta">
+            <button class="btn btn-y" onclick="quickSearch('Fish')">Shop Meat & Fish</button>
+            <button class="btn btn-ghost" onclick="scrollTo2('categories')">Browse Categories</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-art">
+            <svg viewBox="0 0 100 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fbH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E7393"/><stop offset="0.42" stop-color="#9FB8CC"/><stop offset="0.58" stop-color="#F2F6F9"/><stop offset="1" stop-color="#D9B7BC"/></linearGradient></defs><path d="M10 32 L28 19 L25 32 L28 45 Z" fill="#7E9AB0"/><path d="M24 32 C 40 11, 72 11, 88 29 C 90.5 31, 90.5 33, 88 35 C 72 53, 40 53, 24 32 Z" fill="url(#fbH)" stroke="#7390A6" stroke-width="1.2"/><path d="M48 14 C 56 7, 64 7, 70 11 C 63 14, 56 15, 49 16 Z" fill="#86A1B6"/><path d="M50 49 q7 5 15 4 q-6 -4 -12 -7 Z" fill="#86A1B6"/><path d="M76 20 Q 73 32 76 44" stroke="#8aa3b6" stroke-width="1.6" fill="none"/><path d="M30 32 Q 56 30 80 32" stroke="#b9c9d6" stroke-width="1.2" fill="none"/><circle cx="42" cy="27" r="1.2" fill="#9bb0c2"/><circle cx="52" cy="26.5" r="1.2" fill="#9bb0c2"/><circle cx="62" cy="27" r="1.2" fill="#9bb0c2"/><circle cx="81" cy="29" r="3.4" fill="#16242f"/><circle cx="82.1" cy="27.8" r="1" fill="#fff"/><path d="M88 31 q4 0 5 2" stroke="#7390A6" stroke-width="1.2" fill="none"/></svg>
+          </div>
+          <div class="hero-stat"><b>15</b><span>min delivery</span></div>
+        </div>
+      </div>
+      <!-- Slide 3 -->
+      <div class="hero-card slide-c">
+        <div>
+          <span class="pill hero-tag">🥐 FRESH FROM THE OVEN</span>
+          <h1>Bakery treats,<br>baked this morning.</h1>
+          <p>Soft breads, buns, croissants and cakes from neighbourhood bakeries — flat 20% off this week only.</p>
+          <div class="hero-cta">
+            <button class="btn btn-y" onclick="scrollTo2('bakery')">Shop Bakery</button>
+            <button class="btn btn-ghost" onclick="quickSearch('Bread')">Find Bread</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-art">
+            <svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="brdH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBC078"/><stop offset="1" stop-color="#B97E33"/></linearGradient></defs><path d="M18 80 q0 -44 42 -44 q42 0 42 44 q0 7 -7 7 H25 q-7 0 -7 -7 Z" fill="url(#brdH)" stroke="#9c641f" stroke-width="2"/><g stroke="#8a5a1e" stroke-width="3.4" stroke-linecap="round" opacity="0.85"><path d="M40 56 l11 -11"/><path d="M55 58 l11 -11"/><path d="M70 58 l11 -11"/></g><ellipse cx="44" cy="52" rx="11" ry="5" fill="#fff" opacity="0.18"/></svg>
+          </div>
+          <div class="hero-stat"><b>20%</b><span>off this week</span></div>
+        </div>
+      </div>
+    </div>
+    <button class="bnav prev" onclick="moveSlide(-1)" aria-label="Previous banner">‹</button>
+    <button class="bnav next" onclick="moveSlide(1)" aria-label="Next banner">›</button>
+    <div class="dots" id="dots"></div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="wrap" id="categories">
+  <div class="shead">
+    <div><h2>Shop by Category</h2><div class="sub">Everything for your home, sourced locally</div></div>
+    <span class="seeall" onclick="toast('Full category page in build')">See all →</span>
+  </div>
+  <div class="cats" id="catGrid"></div>
+</section>
+
+<!-- FLASH DEALS -->
+<section class="wrap">
+  <div class="flash">
+    <div class="flash-head">
+      <h2>⚡ Flash Deals</h2>
+      <div class="sub" style="color:#cdd8d1">Limited stock from vendors in <b id="flashZone">Nagercoil</b></div>
+      <div class="timer">
+        <span style="font-size:.82rem;opacity:.8;margin-right:4px">Ends in</span>
+        <span class="tbox" id="th">01</span><span class="sep">:</span>
+        <span class="tbox" id="tm">59</span><span class="sep">:</span>
+        <span class="tbox" id="ts">59</span>
+      </div>
+    </div>
+    <div class="flash-scroller" id="flashGrid"></div>
+    <div class="flash-foot">
+      <div class="flash-arrows">
+        <button class="farrow" onclick="scrollDeals(-1)" aria-label="Previous deal">‹</button>
+        <button class="farrow" onclick="scrollDeals(1)" aria-label="Next deal">›</button>
+      </div>
+      <button class="viewdeals" onclick="toast('All deals page — opening in the full build')">View all deals →</button>
+    </div>
+  </div>
+</section>
+
+<!-- BEST SELLERS -->
+<section class="wrap" id="bestsellers">
+  <div class="shead">
+    <div><h2>Best Sellers near you</h2><div class="sub">Top picks from vendors serving <b id="bsZone">Nagercoil</b></div></div>
+    <span class="seeall" onclick="toast('Product listing page in build')">See all →</span>
+  </div>
+  <div class="pgrid" id="bestGrid"></div>
+</section>
+
+<!-- BAKERY HIGHLIGHT -->
+<section class="wrap" id="bakery">
+  <div class="bakery-sec">
+    <div class="shead">
+      <div><h2>🥐 Fresh from the Bakery</h2><div class="sub">Baked this morning by local bakeries in <b id="bkZone">Nagercoil</b></div></div>
+      <span class="seeall" onclick="quickSearch('Bread')">See all →</span>
+    </div>
+    <div class="pgrid" id="bakeryGrid"></div>
+  </div>
+</section>
+
+<!-- VENDORS -->
+<section class="wrap">
+  <div class="shead">
+    <div><h2>Vendor Highlights</h2><div class="sub">Local stores partnered with Yellame</div></div>
+    <span class="seeall" onclick="toast('Become a vendor — registration in build')">Become a vendor →</span>
+  </div>
+  <div class="vgrid" id="vendGrid"></div>
+</section>
+
+<!-- BRANDS -->
+<section class="wrap">
+  <div class="shead"><div><h2>Popular Brands</h2></div></div>
+  <div class="brands" id="brandGrid"></div>
+</section>
+
+<!-- DOWNLOAD APP -->
+<section class="wrap">
+  <div class="appsec">
+    <div>
+      <h2>Get the Yellame app</h2>
+      <p>Faster reorders, live order tracking, and exclusive app-only deals. Coming soon to Android & iOS.</p>
+    </div>
+    <div class="stores">
+      <div class="store" onclick="toast('Android app on the roadmap 🤖')"><span style="font-size:1.5rem">🤖</span><div><small>GET IT ON</small><span class="big">Google Play</span></div></div>
+      <div class="store" onclick="toast('iOS app on the roadmap 🍏')"><span style="font-size:1.5rem">🍎</span><div><small>Download on the</small><span class="big">App Store</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="brand" href="#"><span class="dot">🛒</span>Yellame</a>
+        <p>Instant grocery delivery from local vendors. Launching in Nagercoil, Tamil Nadu — expanding across Kanyakumari district and India.</p>
+        <div class="socials">
+          <a class="soc wa" href="#" title="WhatsApp Support" onclick="toast('WhatsApp support — connects in the full build')">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Zm5.8 14.16c-.24.68-1.42 1.31-1.95 1.36-.5.05-.96.24-3.23-.67-2.71-1.07-4.44-3.84-4.57-4.02-.13-.18-1.1-1.46-1.1-2.79 0-1.32.69-1.97.94-2.24.24-.27.52-.34.69-.34.17 0 .35 0 .5.01.16.01.38-.06.59.45.24.55.81 1.92.88 2.06.07.14.12.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.21 1.37.27.14.43.12.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.6.75 1.87.89.27.14.46.2.52.31.07.11.07.64-.17 1.32Z"/></svg>
+          </a>
+          <a class="soc" href="#" title="Instagram" onclick="toast('Follow us on Instagram for deals')">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a class="soc" href="#" title="Facebook" onclick="toast('Follow us on Facebook for deals')">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M14 9V7c0-.9.6-1 1-1h2V3h-3c-2.2 0-4 1.8-4 4v2H8v3h2v8h3v-8h2.3l.7-3H13Z"/></svg>
+          </a>
+          <a class="soc" href="#" title="YouTube" onclick="toast('Subscribe on YouTube for offers')">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.5 12 5.5 12 5.5s-6 0-7.9.6A3 3 0 0 0 2 8.2 31 31 0 0 0 1.7 12 31 31 0 0 0 2 15.8a3 3 0 0 0 2.1 2.1c1.9.6 7.9.6 7.9.6s6 0 7.9-.6a3 3 0 0 0 2.1-2.1c.3-1.2.3-3.8.3-3.8s0-2.6-.3-3.8ZM10 15V9l5.2 3L10 15Z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="fcol"><h4>Shop</h4><a href="#">Vegetables</a><a href="#">Fruits</a><a href="#">Grocery</a><a href="#">Dairy & Bakery</a><a href="#">Household</a></div>
+      <div class="fcol"><h4>Company</h4><a href="#">About Us</a><a href="#">Contact Us</a><a href="#">Careers</a><a href="#">Blog</a></div>
+      <div class="fcol"><h4>For Vendors</h4><a href="#" class="fcta" onclick="toast('Vendor registration — opening in the full build')">🏪 Become a Vendor</a><a href="#">Vendor Login</a><a href="#">Commission &amp; Pricing</a><a href="#">Vendor Support</a></div>
+      <div class="fcol"><h4>Legal</h4><a href="#">Terms & Conditions</a><a href="#">Privacy Policy</a><a href="#">Refund Policy</a><a href="#">FAQs</a></div>
+    </div>
+    <div class="fbottom">
+      <span>© 2026 Yellame Marketplace. All rights reserved.</span>
+      <span>Follow us for the latest deals & offers 💚</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ZONE MODAL -->
+<div class="modal" id="zoneModal" onclick="if(event.target===this)closeZones()">
+  <div class="msheet">
+    <h3>Choose your location 📍</h3>
+    <div class="sub">We'll show products only from vendors serving your area.</div>
+    <div id="zoneList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="ok">✓</span><span id="toastMsg"></span></div>
+
+<script>
+/* ---------- DATA ---------- */
+const categories=[
+  {n:'Vegetables',e:'🥕'},{n:'Fruits',e:'🍎'},{n:'Chicken, Meat & Fish',e:'🍗🐟'},
+  {n:'Dairy, Bakery & Eggs',e:'🥛🥚'},{n:'Grocery',e:'🛍️'},{n:'Beverages',e:'🧃'},
+  {n:'Household',e:'🧴'},{n:'Personal Care',e:'🧼'},{n:'Baby Care',e:'🍼'},
+  {n:'Electronics',e:'🔌'},{n:'Local Stores',e:'🏪'}
+];
+
+// zone -> which vendors serve it (the location-based core concept)
+const zones=[
+  {n:'Nagercoil',e:'🏙️',pin:'629001',vendors:'8 vendors'},
+  {n:'Marthandam',e:'🌴',pin:'629165',vendors:'5 vendors'},
+  {n:'Thuckalay',e:'🌾',pin:'629175',vendors:'4 vendors'},
+  {n:'Kanyakumari',e:'🏖️',pin:'629702',vendors:'3 vendors'}
+];
+
+// custom SVG illustrations for a more realistic look
+const ICON_BANANA='<svg width="62" height="62" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bnP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE875"/><stop offset="0.5" stop-color="#FFC91C"/><stop offset="1" stop-color="#E09600"/></linearGradient></defs><g stroke="#B97F12" stroke-width="1" stroke-linejoin="round"><g transform="rotate(22 32 12)"><path d="M32 10 A 20 27 0 1 0 32 56 A 13 27 0 1 1 32 10 Z" fill="url(#bnP)"/></g><g transform="rotate(0 32 12)"><path d="M32 10 A 20 27 0 1 0 32 56 A 13 27 0 1 1 32 10 Z" fill="url(#bnP)"/></g><g transform="rotate(-22 32 12)"><path d="M32 10 A 20 27 0 1 0 32 56 A 13 27 0 1 1 32 10 Z" fill="url(#bnP)"/></g></g><circle cx="32" cy="11" r="3.2" fill="#6e4f1f"/></svg>';
+const ICON_FISH='<svg width="72" height="46" viewBox="0 0 100 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fbP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E7393"/><stop offset="0.42" stop-color="#9FB8CC"/><stop offset="0.58" stop-color="#F2F6F9"/><stop offset="1" stop-color="#D9B7BC"/></linearGradient></defs><path d="M10 32 L28 19 L25 32 L28 45 Z" fill="#7E9AB0"/><path d="M24 32 C 40 11, 72 11, 88 29 C 90.5 31, 90.5 33, 88 35 C 72 53, 40 53, 24 32 Z" fill="url(#fbP)" stroke="#7390A6" stroke-width="1.2"/><path d="M48 14 C 56 7, 64 7, 70 11 C 63 14, 56 15, 49 16 Z" fill="#86A1B6"/><path d="M50 49 q7 5 15 4 q-6 -4 -12 -7 Z" fill="#86A1B6"/><path d="M76 20 Q 73 32 76 44" stroke="#8aa3b6" stroke-width="1.6" fill="none"/><path d="M30 32 Q 56 30 80 32" stroke="#b9c9d6" stroke-width="1.2" fill="none"/><circle cx="42" cy="27" r="1.2" fill="#9bb0c2"/><circle cx="52" cy="26.5" r="1.2" fill="#9bb0c2"/><circle cx="62" cy="27" r="1.2" fill="#9bb0c2"/><circle cx="81" cy="29" r="3.4" fill="#16242f"/><circle cx="82.1" cy="27.8" r="1" fill="#fff"/><path d="M88 31 q4 0 5 2" stroke="#7390A6" stroke-width="1.2" fill="none"/></svg>';
+const ICON_MILK='<svg width="54" height="66" viewBox="0 0 48 62" xmlns="http://www.w3.org/2000/svg"><path d="M9 21 L39 21 L39 57 Q39 59 37 59 L11 59 Q9 59 9 57 Z" fill="#ffffff" stroke="#C7D2D8" stroke-width="1.4"/><path d="M9 21 L24 9 L39 21 Z" fill="#EEF3F5" stroke="#C7D2D8" stroke-width="1.4"/><path d="M24 9 L24 21" stroke="#C7D2D8" stroke-width="1.2"/><rect x="19" y="11" width="10" height="5" rx="1.2" fill="#00A651"/><rect x="9" y="33" width="30" height="15" fill="#1E88E5"/><text x="24" y="44.6" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">MILK</text></svg>';
+
+// products tagged with zones they're available in + the local vendor name
+const products=[
+  {n:'Fresh Tomatoes',q:'500 g',e:'🍅',p:24,mrp:32,deal:'25% OFF',v:{Nagercoil:'Annai Veg Store',Marthandam:'GreenLeaf Farms',Thuckalay:'Murugan Stores',Kanyakumari:'Coastal Fresh'}},
+  {n:'Amul Toned Milk',q:'500 ml',e:ICON_MILK,p:27,mrp:28,v:{Nagercoil:'Lakshmi Dairy',Marthandam:'Marthandam Milk',Thuckalay:'Thuckalay Dairy',Kanyakumari:'Sea Breeze Mart'}},
+  {n:'Robusta Bananas',q:'1 dozen',e:ICON_BANANA,p:48,mrp:60,deal:'20% OFF',v:{Nagercoil:'Annai Veg Store',Marthandam:'GreenLeaf Farms',Thuckalay:'Murugan Stores',Kanyakumari:'Coastal Fresh'}},
+  {n:'Brown Bread',q:'400 g',e:'🍞',p:42,mrp:45,v:{Nagercoil:'Sunrise Bakery',Marthandam:'Hot Buns',Thuckalay:'Murugan Stores',Kanyakumari:'Sea Breeze Mart'}},
+  {n:'Farm Eggs',q:'6 pcs',e:'🥚',p:54,mrp:66,deal:'18% OFF',v:{Nagercoil:'Lakshmi Dairy',Marthandam:'Marthandam Milk',Thuckalay:'Thuckalay Dairy',Kanyakumari:'Coastal Fresh'}},
+  {n:'Fresh Curd',q:'400 g',e:'🍶',p:38,mrp:42,v:{Nagercoil:'Lakshmi Dairy',Marthandam:'Marthandam Milk',Thuckalay:'Thuckalay Dairy',Kanyakumari:'Sea Breeze Mart'}},
+  {n:'Onions',q:'1 kg',e:'🧅',p:36,mrp:48,deal:'25% OFF',v:{Nagercoil:'Annai Veg Store',Marthandam:'GreenLeaf Farms',Thuckalay:'Murugan Stores',Kanyakumari:'Coastal Fresh'}},
+  {n:'Aashirvaad Atta',q:'5 kg',e:'🌾',p:265,mrp:310,deal:'₹45 OFF',v:{Nagercoil:'SK Super Market',Marthandam:'GreenLeaf Farms',Thuckalay:'Murugan Stores',Kanyakumari:'Sea Breeze Mart'}},
+  {n:'Green Apples',q:'500 g',e:'🍏',p:96,mrp:120,deal:'20% OFF',v:{Nagercoil:'Annai Veg Store',Marthandam:'GreenLeaf Farms',Thuckalay:'Murugan Stores',Kanyakumari:'Coastal Fresh'}},
+  {n:'Coconut Oil',q:'1 L',e:'🥥',p:178,mrp:210,v:{Nagercoil:'SK Super Market',Marthandam:'GreenLeaf Farms',Thuckalay:'Murugan Stores',Kanyakumari:'Sea Breeze Mart'}},
+  {n:'Fresh Fish',q:'Sardines · 500 g',e:ICON_FISH,p:120,mrp:150,deal:'20% OFF',v:{Nagercoil:'SK Super Market',Marthandam:'Daily Needs',Thuckalay:'Fresh Mart',Kanyakumari:'Coastal Fresh'}},
+  {n:'Chicken Curry Cut',q:'1 kg',e:'🍗',p:180,mrp:210,v:{Nagercoil:'SK Super Market',Marthandam:'Daily Needs',Thuckalay:'Value Bazaar',Kanyakumari:'Cape Grocery'}}
+];
+
+// bakery items highlighted in their own section + slide 3
+const bkV={Nagercoil:'Sunrise Bakery',Marthandam:'Hot Buns',Thuckalay:'Murugan Stores',Kanyakumari:'Sea Breeze Mart'};
+const bakeryProducts=[
+  {n:'Butter Croissant',q:'4 pcs',e:'🥐',p:60,mrp:75,deal:'20% OFF',v:bkV},
+  {n:'Multigrain Bread',q:'400 g',e:'🍞',p:48,mrp:55,v:bkV},
+  {n:'Fresh Cream Buns',q:'6 pcs',e:'🧁',p:54,mrp:66,deal:'18% OFF',v:bkV},
+  {n:'Sponge Cake',q:'250 g',e:'🍰',p:120,mrp:150,deal:'20% OFF',v:bkV}
+];
+
+const vendors={
+  'Nagercoil':[{n:'Annai Veg Store',e:'🥬',r:4.8,d:'10-15 min'},{n:'Lakshmi Dairy',e:'🥛',r:4.7,d:'8-12 min'},{n:'Sunrise Bakery',e:'🍞',r:4.6,d:'12-18 min'},{n:'SK Super Market',e:'🛒',r:4.9,d:'15-20 min'}],
+  'Marthandam':[{n:'GreenLeaf Farms',e:'🌱',r:4.7,d:'12-18 min'},{n:'Marthandam Milk',e:'🥛',r:4.5,d:'10-15 min'},{n:'Hot Buns',e:'🥐',r:4.6,d:'15-20 min'},{n:'Daily Needs',e:'🛍️',r:4.4,d:'18-25 min'}],
+  'Thuckalay':[{n:'Murugan Stores',e:'🏪',r:4.6,d:'14-20 min'},{n:'Thuckalay Dairy',e:'🥛',r:4.5,d:'12-16 min'},{n:'Fresh Mart',e:'🥦',r:4.3,d:'18-24 min'},{n:'Value Bazaar',e:'🛒',r:4.4,d:'20-26 min'}],
+  'Kanyakumari':[{n:'Coastal Fresh',e:'🐟',r:4.7,d:'15-22 min'},{n:'Sea Breeze Mart',e:'🛒',r:4.5,d:'18-25 min'},{n:'Cape Grocery',e:'🛍️',r:4.4,d:'20-28 min'}]
+};
+
+const brands=['Amul','Aashirvaad','Britannia','Nestlé','Tata','Dabur','Surf'];
+
+/* ---------- STATE ---------- */
+let currentZone='Nagercoil';
+let cart={};
+
+/* ---------- RENDER ---------- */
+function renderCats(){
+  document.getElementById('catGrid').innerHTML=categories.map(c=>
+    `<div class="cat" onclick="quickSearch('${c.n}')"><span class="emoji"><span>${c.e}</span></span><span class="name">${c.n}</span></div>`).join('');
+}
+function pCard(p,i,prefix,hideVendor){
+  const id=prefix+i;
+  const vendor=p.v[currentZone];
+  const qn=cart[id]||0;
+  return `<div class="card ${qn>0?'in':''}" data-name="${p.n.toLowerCase()}" id="card-${id}">
+    <div class="img">${p.img?`<img class="pimg" src="${p.img}" alt="${p.n}">`:`<span class="pimg">${p.e}</span>`}
+      ${p.deal?`<span class="deal-tag">${p.deal}</span>`:''}
+      <span class="eta">⚡ ${vendorEta(vendor)}</span>
+    </div>
+    ${hideVendor?'':`<div class="vendor">🏪 ${vendor}</div>`}
+    <div class="pname">${p.n}</div>
+    <div class="qty">${p.q}</div>
+    <div class="priceadd">
+      <div class="price">₹${p.p}${p.mrp>p.p?`<s>₹${p.mrp}</s>`:''}</div>
+      <button class="add" onclick="addItem('${id}','${p.n}')">ADD</button>
+      <div class="stepper"><button onclick="dec('${id}')">−</button><span id="q-${id}">${qn}</span><button onclick="inc('${id}','${p.n}')">+</button></div>
+    </div>
+  </div>`;
+}
+function vendorEta(name){
+  for(const z in vendors){const f=vendors[z].find(v=>v.n===name);if(f)return f.d.split('-')[0]+' min';}
+  return '12 min';
+}
+function renderProducts(){
+  document.getElementById('bestGrid').innerHTML=products.map((p,i)=>pCard(p,i,'b')).join('');
+  document.getElementById('flashGrid').innerHTML=products.filter(p=>p.deal).map((p,i)=>pCard(p,i,'f',true)).join('');
+  document.getElementById('bakeryGrid').innerHTML=bakeryProducts.map((p,i)=>pCard(p,i,'k')).join('');
+}
+function renderVendors(){
+  document.getElementById('vendGrid').innerHTML=(vendors[currentZone]||[]).map(v=>
+    `<div class="vcard" onclick="toast('${v.n} store page in build')">
+      <div class="vlogo">${v.e}</div>
+      <div><h3>${v.n}</h3><div class="vmeta"><span class="star">★ ${v.r}</span> · <span>🚴 ${v.d}</span></div></div>
+    </div>`).join('');
+}
+function renderBrands(){document.getElementById('brandGrid').innerHTML=brands.map(b=>`<div class="brand-c" onclick="quickSearch('${b}')">${b}</div>`).join('');}
+function renderZones(){
+  document.getElementById('zoneList').innerHTML=zones.map(z=>
+    `<div class="zone ${z.n===currentZone?'active':''}" onclick="setZone('${z.n}')">
+      <span class="ze">${z.e}</span>
+      <div><b>${z.n}</b><small>PIN ${z.pin} · ${z.vendors} available</small></div>
+      <span class="tick">✓</span>
+    </div>`).join('');
+}
+
+/* ---------- INTERACTIONS ---------- */
+function setZone(z){
+  currentZone=z;
+  document.getElementById('locName').textContent=z;
+  document.getElementById('flashZone').textContent=z;
+  document.getElementById('bsZone').textContent=z;
+  document.getElementById('bkZone').textContent=z;
+  renderProducts();renderVendors();renderZones();
+  closeZones();
+  toast('Now showing vendors serving '+z+' 📍');
+}
+function openZones(){renderZones();document.getElementById('zoneModal').classList.add('show');}
+function closeZones(){document.getElementById('zoneModal').classList.remove('show');}
+
+function updateCartUI(id){
+  const card=document.getElementById('card-'+id);
+  const q=cart[id]||0;
+  if(card){card.classList.toggle('in',q>0);const el=document.getElementById('q-'+id);if(el)el.textContent=q;}
+  document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0);
+}
+function addItem(id,name){cart[id]=1;updateCartUI(id);toast(name+' added to cart');}
+function inc(id){cart[id]=(cart[id]||0)+1;updateCartUI(id);}
+function dec(id){cart[id]=Math.max(0,(cart[id]||0)-1);if(cart[id]===0)delete cart[id];updateCartUI(id);}
+
+function filterProducts(q){
+  q=q.toLowerCase().trim();
+  document.querySelectorAll('#bestGrid .card').forEach(c=>{
+    c.style.display=(!q||c.dataset.name.includes(q))?'':'none';
+  });
+}
+function quickSearch(t){document.getElementById('searchBox').value=t;filterProducts(t);scrollTo2('bestsellers');toast('Showing results for "'+t+'"');}
+function voiceHint(){toast('🎤 Voice search — enabled in the app build');}
+function scrollTo2(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});}
+
+let tt;
+function toast(msg){
+  const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* flash countdown */
+let total=2*3600-1;
+setInterval(()=>{
+  total=total<=0?2*3600:total-1;
+  const h=Math.floor(total/3600),m=Math.floor((total%3600)/60),s=total%60;
+  document.getElementById('th').textContent=String(h).padStart(2,'0');
+  document.getElementById('tm').textContent=String(m).padStart(2,'0');
+  document.getElementById('ts').textContent=String(s).padStart(2,'0');
+},1000);
+
+/* ---------- BANNER SLIDER (3 movable banners) ---------- */
+let slide=0; const SLIDES=3; let autoT;
+const track=document.getElementById('track');
+const dotsBox=document.getElementById('dots');
+function renderDots(){dotsBox.innerHTML=Array.from({length:SLIDES},(_,i)=>`<button class="dot ${i===slide?'active':''}" onclick="goSlide(${i})" aria-label="Banner ${i+1}"></button>`).join('');}
+function applySlide(){track.style.transform=`translateX(-${slide*100}%)`;renderDots();}
+function goSlide(i){slide=(i+SLIDES)%SLIDES;applySlide();resetAuto();}
+function moveSlide(d){goSlide(slide+d);}
+function resetAuto(){clearInterval(autoT);autoT=setInterval(()=>moveSlide(1),5500);}
+// swipe / drag to move banners
+let sx=null;const car=document.getElementById('carousel');
+car.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+car.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)moveSlide(dx<0?1:-1);sx=null;});
+
+/* ---------- FLASH DEAL SCROLLER ---------- */
+function scrollDeals(d){document.getElementById('flashGrid').scrollBy({left:d*246,behavior:'smooth'});}
+
+/* init */
+renderCats();renderProducts();renderVendors();renderBrands();renderZones();
+applySlide();resetAuto();
+</script>
+</body>
+</html>
